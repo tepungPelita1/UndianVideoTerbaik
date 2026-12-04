@@ -1,0 +1,3 @@
+Letak screenshot video setiap keluarga di sini (1.jpg, 2.jpg, ...), 16:9, kira-kira 640x360.
+Nama fail mesti sama dengan "thumb" dalam FAMILIES di src/vote.js.
+Gambar keluarga tidak disimpan dalam git (lihat .gitignore), tetapi tetap dideploy bersama website.

@@ -1,0 +1,14 @@
+{
+  "name": "undian-video-terbaik",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Undian Video Terbaik — Malam Citra (undian telefon + papan kedudukan live)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

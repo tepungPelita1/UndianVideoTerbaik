@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.claude/
+
+# family screenshots stay on this laptop (they are deployed with the site, not kept in git)
+web/undian/thumbs/*
+!web/undian/thumbs/BACA SAYA.txt

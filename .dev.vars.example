@@ -1,0 +1,2 @@
+# Salin fail ini jadi .dev.vars untuk ujian lokal (npx wrangler dev). Jangan commit .dev.vars.
+ADMIN_KEY=tukar-dengan-kunci-ujian
