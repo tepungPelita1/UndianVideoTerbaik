@@ -9,19 +9,20 @@ Penonton imbas QR dan undi dari telefon. Skrin besar tunjuk papan kedudukan yang
 |---|---|
 | 📱 **Penonton / pengundi** | https://qrbertuah.ajamlab.my/undian |
 | 📺 **Skrin besar (live)** | https://qrbertuah.ajamlab.my/undian/live |
-| 👑 **Admin** | `https://qrbertuah.ajamlab.my/undian/live?admin=KUNCI` |
+| 👑 **Admin** | Buka skrin live, tekan kekunci **A**, taip kunci |
 
 > Versi live berjalan dalam Worker yang sama dengan [Cabutan QR Bertuah](https://github.com/tepungPelita1/cabutanqrbertuah) di path `/undian`. Repo ini ialah versi yang boleh berdiri sendiri.
 
 ---
 
 ## ✨ Ciri-ciri
-- **Satu telefon, satu undi**: setiap browser dapat ID rawak (localStorage), dan server simpan satu undi untuk setiap ID.
+- **Satu telefon, satu undi**: cookie HttpOnly yang ditandatangan server, ID rawak, dan telefon yang sama dalam browser lain (IP + saiz skrin + zon masa) ditolak.
+- **Tahan spam**: maksimum 50 undi seminit dan 100 undi sepanjang majlis bagi setiap IP. Setiap undi direkod (IP, masa, ID) untuk audit.
 - **Papan kedudukan sama rata**: setiap keluarga satu baris (gambar, nama, bar, bilangan undi, peratus). Baris meluncur ke kedudukan baru. Yang mendahului jadi merah dengan trofi, dan keluarga yang seri berkongsi kedudukan.
 - **Muat berapa pun peserta**: saiz baris menyesuaikan diri, dan sesuai untuk lebih kurang 10 keluarga dalam satu skrin.
 - **Live untuk semua skrin**: setiap undi terus dipaparkan di skrin besar melalui WebSocket.
 - **Mesra telefon**: di telefon, kad jadi senarai padat (gambar kiri, nama dan butang kanan) dan butang **Hantar Undi** jadi lebar penuh.
-- **Kawalan admin tersembunyi**: ikon ⚙ kecil di bucu kanan bawah (admin sahaja) untuk **Buka/Tutup undian**, **Sembunyi keputusan** dan **Kosongkan undi**.
+- **Kawalan admin tersembunyi**: butang admin tiada dalam HTML. Ikon ⚙ hanya dibina selepas server sahkan kunci: **Buka/Tutup undian**, **Sembunyi keputusan**, **Kosongkan undi** (perlu taip `RESET`) dan **Log keluar**.
 - **Sembunyi keputusan**: semua jadi "?", susunan kekal ikut nombor asal, dan telefon penonton tak terima kiraan langsung, jadi tak bocor siapa menang.
 - **Thumbnail sahaja, bukan video**: setiap keluarga diwakili satu screenshot supaya website ringan.
 - **Jimat request**: page undi hanya tanya server setiap 15 s (sebelum undian dibuka) atau 60 s (semasa dibuka), dan berhenti selepas mengundi. Muat dalam Workers Free plan.
@@ -54,14 +55,16 @@ Penonton imbas QR dan undi dari telefon. Skrin besar tunjuk papan kedudukan yang
 
 1. **Satu bilik.** Semua kiraan disimpan dalam satu Durable Object. Setiap undi disimpan sebagai `v:<ID telefon>`, jadi semakan "dah undi" dan tambah kiraan berlaku tanpa pertindihan.
 2. **Telefon guna HTTP, skrin besar guna WebSocket.** Telefon hanya perlukan dua panggilan (`state` dan `vote`). Skrin besar kekal bersambung dan terima setiap perubahan serta-merta.
-3. **Admin.** `?admin=KUNCI` disimpan dalam `localStorage` dan terus dibuang dari address bar. Server bandingkan kunci dengan `timingSafeEqual`. Selain admin, arahan buka/tutup/sembunyi/kosongkan ditolak.
+3. **Admin.** Tekan **A** di skrin live dan taip kunci. Kunci disimpan dalam `sessionStorage` sahaja (hilang bila tab ditutup), tidak pernah dalam URL. Server bandingkan kunci dengan `timingSafeEqual`. Selain admin, arahan buka/tutup/sembunyi/kosongkan ditolak, dan kosongkan perlu `confirm: "RESET"`.
 4. **Rahsia bila disembunyikan.** Bila keputusan disembunyikan, server hantar `counts: null` kepada penonton. Hanya skrin admin terima nombor, dan skrin itu sendiri pun paparkan "?".
 5. **Senarai keluarga di satu tempat.** `FAMILIES` dalam `src/vote.js` ialah satu-satunya senarai. Page undi dan papan kedudukan baca dari server, jadi tambah keluarga cuma perlu satu baris.
+6. **Keselamatan undi.** `POST /undian/api/vote`: 429 bila lebih 50 seminit bagi satu IP, 400 bila `d` bukan UUID atau `f` di luar julat, 403 bila undian ditutup atau tiada cookie sah, 409 bila telefon sudah mengundi. Admin boleh baca rekod di `GET /undian/api/log` dengan header `x-admin-key`.
+7. **Gambar disemak.** Server hanya hantar `thumb` yang bermula dengan `/` atau `http(s)://`.
 
 ## ➕ Tambah keluarga
 1. Tambah satu baris dalam `FAMILIES` di `src/vote.js`:
    ```js
-   { name: "Keluarga Contoh", thumb: "thumbs/4.jpg", dur: "2:15" },
+   { name: "Keluarga Contoh", thumb: "/undian/thumbs/4.jpg", dur: "2:15" },
    ```
 2. Letak screenshot (16:9, lebih kurang 640×360) di `web/undian/thumbs/4.jpg`.
 3. `npm run deploy`.
@@ -90,7 +93,7 @@ npx wrangler dev                        # http://localhost:8787/undian
 npx wrangler secret put ADMIN_KEY       # tetapkan kunci admin production
 npm run deploy
 ```
-- Admin lokal: `http://localhost:8787/undian/live?admin=<ADMIN_KEY dalam .dev.vars>`
+- Admin lokal: buka `http://localhost:8787/undian/live`, tekan **A**, taip `ADMIN_KEY` dalam `.dev.vars`.
 - Undian **mula tutup**. Tekan ⚙ → **Buka undian**.
 - Guna domain sendiri? Ubah `routes` dalam `wrangler.jsonc`, jana semula `web/undian/qr.svg` untuk alamat baru, dan tukar teks alamat dalam `live.html`.
 
